@@ -173,7 +173,7 @@ PluginSettings {
         visible: engineSetting.value === "qalc"
 
         Repeater {
-            model: ["Arithmetic: 5 * (3 + 2)", "Unit conversion: 12cm to inches", "Hex conversion: 255 to hex", "Percentage: 15% of 200", "Currency: 100 USD to EUR", "Functions: sqrt(144)", "Constants: pi * r^2"]
+            model: ["Arithmetic: 5 * (3 + 2)", "Unit conversion: 12cm to inches", "Hex conversion: 255 to hex", "Percentage: 15% * 200", "Currency: 100 USD to EUR", "Functions: sqrt(144)", "Constants: pi * r^2"]
 
             StyledText {
                 required property string modelData

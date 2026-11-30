@@ -44,6 +44,13 @@ QtObject {
     property Connections qalcConn: Connections {
         target: QalcService
         enabled: root.calcEngine === "qalc"
+        function onFailedChanged() {
+            if (!root.pluginService || !root.pluginId)
+                return;
+            if (typeof root.pluginService.requestLauncherUpdate === "function") {
+                root.pluginService.requestLauncherUpdate(root.pluginId);
+            }
+        }
         function onResultReady(result) {
             if (!root.pluginService || !root.pluginId)
                 return;
