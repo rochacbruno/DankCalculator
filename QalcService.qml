@@ -14,8 +14,10 @@ Singleton {
     signal resultReady(string result)
 
     onActiveChanged: {
+        retryTimer.stop()
         _failCount = 0
         failed = false
+        qalcProc.running = active
     }
 
     function splitCommand(cmd) {
@@ -41,24 +43,34 @@ Singleton {
     }
 
     onQalcCommandChanged: {
+        retryTimer.stop()
+        _failCount = 0
+        failed = false
         if (!active)
             return;
-        if (qalcProc.running) {
+        // Let the Process.command binding update before starting it again.
+        Qt.callLater(function() {
+            if (!root.active)
+                return
             qalcProc.running = false
-        }
-        qalcProc.running = true
+            qalcProc.running = true
+        })
     }
 
     Process {
         id: qalcProc
         command: ["stdbuf", "-oL"].concat(root.splitCommand(root.qalcCommand))
-        running: root.active
+        running: false
         stdinEnabled: true
 
         stdout: SplitParser {
             onRead: (data) => {
                 var clean = data.replace(/\x1B\[[0-9;]*[a-zA-Z]/g, "").trim()
                 if (clean.length > 0 && clean.indexOf(">") !== 0) {
+                    // stdbuf can start even when qalc is missing. Only output
+                    // from qalc confirms that the process is working.
+                    root._failCount = 0
+                    root.failed = false
                     root.lastResult = clean
                     root.resultReady(clean)
                 }
@@ -76,9 +88,8 @@ Singleton {
                 console.warn("Calculator: qalc process died, retrying (" + root._failCount + "/3)...")
                 retryTimer.interval = root._failCount * 1000
                 retryTimer.restart()
-            } else if (running) {
-                root._failCount = 0
-                root.failed = false
+            } else if (running && root.pendingExpression) {
+                debounceTimer.restart()
             }
         }
     }
@@ -87,7 +98,7 @@ Singleton {
         id: retryTimer
         repeat: false
         onTriggered: {
-            if (root.active && !qalcProc.running)
+            if (root.active && !root.failed && !qalcProc.running)
                 qalcProc.running = true
         }
     }

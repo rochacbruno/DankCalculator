@@ -85,7 +85,7 @@ The plugin supports an alternative calculation engine powered by [qalc](https://
 | `= 12cm to inches` | `4.724409449 in` |
 | `= 255 to hex` | `0xFF` |
 | `= 100 USD to EUR` | (current exchange rate) |
-| `= 15% of 200` | `30` |
+| `= 15% * 200` | `30` |
 | `= sqrt(144)` | `12` |
 | `= pi * 3^2` | `28.274333882...` |
 | `= 5 gallons to liters` | `18.92705892 L` |
@@ -178,7 +178,7 @@ Supports everything the default engine does, plus:
 
 - **Unit conversions**: `= 12cm to inches`, `= 5 gallons to liters`
 - **Hex/Binary**: `= 255 to hex`, `= 0xFF to decimal`
-- **Percentages**: `= 15% of 200`
+- **Percentages**: `= 15% * 200`
 - **Currency**: `= 100 USD to EUR`
 - **Functions**: `= sqrt(144)`, `= sin(45 deg)`, `= log(1000)`
 - **Constants**: `= pi * r^2`, `= c / 2` (speed of light)
@@ -284,6 +284,23 @@ Set `"numbatDebounceMs"` to the delay in milliseconds before numbat evaluates th
 **Copy to clipboard doesn't work:**
 - Make sure your system clipboard is accessible
 - Check console for error messages
+
+## Tests
+
+Run the built-in calculator tests with Node.js:
+
+```bash
+node tests/test_precision.js
+node tests/test_functions.js
+```
+
+Run the qalc service retry and recovery tests with Python 3, Quickshell, and GNU coreutils (`stdbuf`) installed:
+
+```bash
+python3 tests/test_qalc_service.py
+```
+
+The service tests run headlessly with temporary commands; they do not require qalc or change the running desktop shell.
 
 ## Author
 
