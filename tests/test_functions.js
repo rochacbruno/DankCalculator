@@ -45,6 +45,8 @@ const tests = [
     { expr: "log(10)", expected: 1, description: "log(10) = 1" },
     { expr: "log(100)", expected: 2, description: "log(100) = 2" },
     { expr: "log(1000)", expected: 3, description: "log(1000) = 3" },
+    { expr: "log(8, 2)", expected: 3, description: "log(8, 2) = 3" },
+    { expr: "log(81, 3)", expected: 4, description: "log(81, 3) = 4" },
     { expr: "ln(1)", expected: 0, description: "ln(1) = 0 (natural)" },
     { expr: "ln(e)", expected: 1, description: "ln(e) = 1" },
 
