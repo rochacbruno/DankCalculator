@@ -65,6 +65,11 @@ function _replaceDegreeFunc(expr, funcName, mathFunc) {
     return result;
 }
 
+// log(x) is base 10, log(x, base) uses the given base
+function _log(x, base) {
+    return base === undefined ? Math.log10(x) : Math.log(x) / Math.log(base);
+}
+
 function preprocessExpression(expression) {
     var processed = expression;
 
@@ -79,7 +84,7 @@ function preprocessExpression(expression) {
         ['sin', 'Math.sin'], ['cos', 'Math.cos'], ['tan', 'Math.tan'],
         ['sqrt', 'Math.sqrt'], ['cbrt', 'Math.cbrt'],
         ['floor', 'Math.floor'], ['ceil', 'Math.ceil'], ['round', 'Math.round'], ['trunc', 'Math.trunc'],
-        ['log', 'Math.log10'], ['ln', 'Math.log'],
+        ['log', '_log'], ['ln', 'Math.log'],
         ['exp', 'Math.exp'], ['pow', 'Math.pow'],
         ['min', 'Math.min'], ['max', 'Math.max'], ['abs', 'Math.abs']
     ];
