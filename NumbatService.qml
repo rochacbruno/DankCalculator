@@ -11,13 +11,18 @@ Singleton {
     property string lastResult: ""
     property bool failed: false
     property int _failCount: 0
+    property int idleTimeoutMs: 30000
+    property bool _wanted: false
 
     signal resultReady(string result)
 
     onActiveChanged: {
         _failCount = 0
         failed = false
+        _wanted = false
     }
+
+    on_WantedChanged: numbatProc.running = _wanted
 
     function splitCommand(cmd) {
         var args = []
@@ -42,7 +47,7 @@ Singleton {
     }
 
     onNumbatCommandChanged: {
-        if (!active)
+        if (!_wanted)
             return;
         if (numbatProc.running) {
             numbatProc.running = false
@@ -53,7 +58,7 @@ Singleton {
     Process {
         id: numbatProc
         command: root.splitCommand(root.numbatCommand)
-        running: root.active
+        running: false
         stdinEnabled: true
 
         stdout: SplitParser {
@@ -67,7 +72,7 @@ Singleton {
         }
 
         onRunningChanged: {
-            if (!running && root.active) {
+            if (!running && root._wanted) {
                 root._failCount++
                 if (root._failCount > 3) {
                     root.failed = true
@@ -89,7 +94,7 @@ Singleton {
         id: retryTimer
         repeat: false
         onTriggered: {
-            if (root.active && !numbatProc.running)
+            if (root._wanted && !numbatProc.running)
                 numbatProc.running = true
         }
     }
@@ -106,8 +111,22 @@ Singleton {
         }
     }
 
+    Timer {
+        id: idleTimer
+        interval: root.idleTimeoutMs
+        onTriggered: {
+            if (root.failed)
+                return
+            retryTimer.stop()
+            root._failCount = 0
+            root._wanted = false
+        }
+    }
+
     function calculate(expression) {
         pendingExpression = expression
+        _wanted = active
+        idleTimer.restart()
         debounceTimer.restart()
     }
 }

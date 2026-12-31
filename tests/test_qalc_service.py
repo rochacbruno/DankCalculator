@@ -28,6 +28,7 @@ ShellRoot {
     Component.onCompleted: {
         QalcService.qalcCommand = Quickshell.env("TEST_FAIL_COMMAND")
         QalcService.active = true
+        QalcService.calculate("1+1")
     }
 
     Timer {
