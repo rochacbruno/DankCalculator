@@ -10,6 +10,9 @@ Singleton {
     property string lastResult: ""
     property bool failed: false
     property int _failCount: 0
+    property int idleTimeoutMs: 30000
+    property bool _wanted: false
+    property bool _querySent: false
 
     signal resultReady(string result)
 
@@ -17,8 +20,10 @@ Singleton {
         retryTimer.stop()
         _failCount = 0
         failed = false
-        qalcProc.running = active
+        _wanted = false
     }
+
+    on_WantedChanged: qalcProc.running = _wanted
 
     function splitCommand(cmd) {
         var args = []
@@ -46,11 +51,11 @@ Singleton {
         retryTimer.stop()
         _failCount = 0
         failed = false
-        if (!active)
+        if (!_wanted)
             return;
         // Let the Process.command binding update before starting it again.
         Qt.callLater(function() {
-            if (!root.active)
+            if (!root._wanted)
                 return
             qalcProc.running = false
             qalcProc.running = true
@@ -65,6 +70,9 @@ Singleton {
 
         stdout: SplitParser {
             onRead: (data) => {
+                // qalc evaluates the 0 in the default "-c 0" on startup.
+                if (!root._querySent)
+                    return
                 var clean = data.replace(/\x1B\[[0-9;]*[a-zA-Z]/g, "").trim()
                 if (clean.length > 0 && clean.indexOf(">") !== 0) {
                     // stdbuf can start even when qalc is missing. Only output
@@ -78,7 +86,8 @@ Singleton {
         }
 
         onRunningChanged: {
-            if (!running && root.active) {
+            root._querySent = false
+            if (!running && root._wanted) {
                 root._failCount++
                 if (root._failCount > 3) {
                     console.warn("Calculator: qalc process failed repeatedly, giving up. Is qalc installed?")
@@ -98,7 +107,7 @@ Singleton {
         id: retryTimer
         repeat: false
         onTriggered: {
-            if (root.active && !root.failed && !qalcProc.running)
+            if (root._wanted && !root.failed && !qalcProc.running)
                 qalcProc.running = true
         }
     }
@@ -110,13 +119,28 @@ Singleton {
         interval: 150
         onTriggered: {
             if (root.pendingExpression && qalcProc.running) {
+                root._querySent = true
                 qalcProc.write(root.pendingExpression + "\n")
             }
         }
     }
 
+    Timer {
+        id: idleTimer
+        interval: root.idleTimeoutMs
+        onTriggered: {
+            if (root.failed)
+                return
+            retryTimer.stop()
+            root._failCount = 0
+            root._wanted = false
+        }
+    }
+
     function calculate(expression) {
         pendingExpression = expression
+        _wanted = active
+        idleTimer.restart()
         debounceTimer.restart()
     }
 }

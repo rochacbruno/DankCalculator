@@ -222,9 +222,9 @@ The default JavaScript engine uses safe expression evaluation:
 - Rejects any expressions with unrecognized letters or special characters
 - Prevents code injection by validating input before evaluation
 
-The qalc engine delegates evaluation to the `qalc` binary, which runs as a sandboxed child process.
+The qalc engine delegates evaluation to the `qalc` binary, which runs as a sandboxed child process. It starts on the first query and stops after 30 seconds without one.
 
-The numbat engine delegates evaluation to the `numbat` binary, which runs as a persistent interactive process.
+The numbat engine delegates evaluation to the `numbat` binary, which runs as an interactive process. It starts on the first query and stops after 30 seconds without one, which clears its variables and `ans`.
 
 ## Files
 
